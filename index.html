@@ -21,6 +21,7 @@
         border: 2px solid #0f3460;
         border-radius: 12px;
         background: #16213e;
+        max-width: 520px;
       }
       h1 { color: #e94560; }
       p  { color: #a8b2d8; }
@@ -30,15 +31,61 @@
         border-radius: 4px;
         font-size: 0.9rem;
       }
+      .btn-group { margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; }
+      button {
+        background: #e94560;
+        color: #fff;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+      button:hover { background: #c73652; }
+      #resultado {
+        margin-top: 1.2rem;
+        background: #0f3460;
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: left;
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+        min-height: 60px;
+        color: #a8e6cf;
+        display: none;
+      }
     </style>
   </head>
   <body>
     <div class="card">
-      <h1>Multi-Stage Build funcionou!</h1>
-      <p>Esta página foi gerada pelo <code>Vite</code> (estágio builder)</p>
-      <p>e está sendo servida pelo <code>nginx:alpine</code> (estágio production).</p>
-      <p>Node.js <strong>não existe</strong> nesta imagem. Só os arquivos estáticos.</p>
+      <h1>nginx como Proxy Reverso</h1>
+      <p>Clique nos botões abaixo. O browser faz um <code>fetch</code> para <code>/api/...</code></p>
+      <p>O <code>nginx</code> intercepta e encaminha para o <code>backend</code> Node.js.</p>
+      <p>Você <strong>nunca fala direto</strong> com o backend — só com o nginx.</p>
+
+      <div class="btn-group">
+        <button onclick="chamarApi('/api/hello')">GET /api/hello</button>
+        <button onclick="chamarApi('/api/time')">GET /api/time</button>
+      </div>
+
+      <pre id="resultado">← aguardando clique...</pre>
     </div>
+
+    <script>
+      document.getElementById('resultado').style.display = 'block'
+
+      async function chamarApi(rota) {
+        const el = document.getElementById('resultado')
+        el.textContent = 'Chamando ' + rota + ' ...'
+        try {
+          const res = await fetch(rota)
+          const data = await res.json()
+          el.textContent = JSON.stringify(data, null, 2)
+        } catch (e) {
+          el.textContent = 'Erro: ' + e.message
+        }
+      }
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
